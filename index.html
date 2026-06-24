@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Terminology Quiz — Urinary, Cardiovascular & Digestive Systems</title>
+<style>
+  :root{
+    --bg:#0d1117;
+    --card:#161b22;
+    --card2:#1c2330;
+    --border:#2a3142;
+    --accent:#3aa0ff;
+    --accent2:#7c5cff;
+    --good:#2ecf6e;
+    --bad:#ff5b6e;
+    --text:#e6edf3;
+    --muted:#8b96a5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(circle at 20% 0%, #16213a 0%, var(--bg) 55%);
+    color:var(--text);
+    min-height:100vh;
+    padding:24px 14px 60px;
+  }
+  .wrap{max-width:880px;margin:0 auto;}
+  header{
+    text-align:center;
+    margin-bottom:22px;
+  }
+  header h1{
+    font-size:26px;
+    margin:0 0 6px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{color:var(--muted);margin:4px 0;font-size:14px;}
+
+  .topbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin:18px 0 8px;
+  }
+  .filterBtn{
+    padding:8px 16px;
+    border-radius:20px;
+    border:1px solid var(--border);
+    background:var(--card2);
+    color:var(--text);
+    cursor:pointer;
+    font-size:13px;
+    transition:.15s;
+  }
+  .filterBtn.active{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border-color:transparent;
+    color:#fff;
+    font-weight:600;
+  }
+  .filterBtn:hover{border-color:var(--accent);}
+
+  .progressWrap{
+    margin:14px 0 22px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+  .progressBarOuter{
+    flex:1;
+    min-width:180px;
+    height:10px;
+    background:#0a0e14;
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .progressBarInner{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transition:width .3s;
+  }
+  .progressText{font-size:13px;color:var(--muted);white-space:nowrap;}
+  .scoreText{font-size:13px;font-weight:600;white-space:nowrap;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px 20px 16px;
+    margin-bottom:16px;
+    box-shadow:0 4px 18px rgba(0,0,0,.25);
+    animation:fadeIn .25s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .qHead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .qNum{
+    font-size:12px;
+    color:var(--muted);
+    font-weight:600;
+    letter-spacing:.5px;
+  }
+  .tag{
+    font-size:11px;
+    padding:3px 10px;
+    border-radius:20px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .tag.urinary{background:#10324a;color:#67c8ff;}
+  .tag.cardio{background:#3a1130;color:#ff7ab8;}
+  .tag.digestive{background:#163a23;color:#5fe3a1;}
+
+  .qText{
+    font-size:16px;
+    font-weight:600;
+    line-height:1.5;
+    margin:4px 0 16px;
+    color:var(--text);
+  }
+
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--card2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:11px 14px;
+    cursor:pointer;
+    font-size:14.5px;
+    transition:.15s;
+  }
+  .opt:hover{border-color:var(--accent);}
+  .opt .letter{
+    width:26px;height:26px;
+    border-radius:50%;
+    background:#0a0e14;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;
+    font-weight:700;
+    color:var(--muted);
+    flex-shrink:0;
+  }
+  .opt.selected{border-color:var(--accent);background:#13233a;}
+  .opt.correct{border-color:var(--good);background:#0f2a1d;}
+  .opt.correct .letter{background:var(--good);color:#06190e;}
+  .opt.incorrect{border-color:var(--bad);background:#2a1115;}
+  .opt.incorrect .letter{background:var(--bad);color:#240a0c;}
+  .opt.disabled{cursor:default;}
+
+  .explain{
+    margin-top:12px;
+    padding:12px 14px;
+    border-radius:10px;
+    background:#0d1420;
+    border-left:3px solid var(--accent2);
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.5;
+    display:none;
+  }
+  .explain.show{display:block;}
+  .explain b{color:var(--text);}
+
+  .footerBar{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-top:26px;
+  }
+  .btn{
+    padding:12px 28px;
+    border-radius:12px;
+    border:none;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    color:#fff;
+    transition:.15s;
+  }
+  .btn:hover{filter:brightness(1.1);}
+  .btn.secondary{
+    background:var(--card2);
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+
+  .resultsCard{
+    text-align:center;
+    padding:36px 20px;
+  }
+  .resultsCard .big{
+    font-size:48px;
+    font-weight:800;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .resultsCard p{color:var(--muted);}
+  .breakdown{
+    display:flex;
+    justify-content:center;
+    gap:24px;
+    margin:18px 0;
+    flex-wrap:wrap;
+  }
+  .breakdown .item{
+    background:var(--card2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 18px;
+    min-width:120px;
+  }
+  .breakdown .item .n{font-size:22px;font-weight:700;}
+  .breakdown .item .l{font-size:12px;color:var(--muted);}
+
+  #quizArea.hidden, #resultsArea.hidden{display:none;}
+  .hint{
+    text-align:center;
+    color:var(--muted);
+    font-size:12.5px;
+    margin-top:-4px;
+    margin-bottom:18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Medical Terminology Quiz</h1>
+    <p>Urinary System · Cardiovascular System · Digestive System</p>
+    <p style="font-size:12px;">Batterjee Medical College — Biology Department, 2024–2025</p>
+  </header>
+
+  <div class="topbar" id="filterBar"></div>
+  <p class="hint">Tap a system to filter, or choose "All Systems" for the full mixed quiz.</p>
+
+  <div class="progressWrap">
+    <div class="progressText" id="progressText">Question 0 / 0</div>
+    <div class="progressBarOuter"><div class="progressBarInner" id="progressBar"></div></div>
+    <div class="scoreText" id="scoreText">Score: 0</div>
+  </div>
+
+  <div id="quizArea"></div>
+
+  <div class="footerBar" id="footerBar">
+    <button class="btn secondary" id="restartBtn">Restart Quiz</button>
+    <button class="btn" id="checkAllBtn">Finish &amp; See Results</button>
+  </div>
+
+  <div id="resultsArea" class="hidden">
+    <div class="card resultsCard">
+      <div class="big" id="finalScore">0%</div>
+      <p id="finalText">You answered 0 of 0 correctly.</p>
+      <div class="breakdown" id="breakdown"></div>
+      <button class="btn" id="reviewBtn">Review Answers</button>
+      <button class="btn secondary" id="restartBtn2">Try Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== QUESTION BANK ===================== */
+// system: 'urinary' | 'cardio' | 'digestive'
+const QUESTIONS = [
+
+/* ============ URINARY SYSTEM ============ */
+{system:'urinary', q:"What is another name for the urinary system?", options:["Renal system","Limbic system","Endocrine system","Lymphatic system"], answer:0, explain:"The urinary system is also known as the renal system or urinary tract."},
+{system:'urinary', q:"Which of the following is NOT a structure of the urinary system?", options:["Pancreas","Kidneys","Ureters","Urethra"], answer:0, explain:"The urinary system consists of the kidneys, ureters, bladder, and urethra. The pancreas belongs to the digestive system."},
+{system:'urinary', q:"What is the process by which metabolic waste and toxic materials are removed from the body called?", options:["Digestion","Excretion","Filtration only","Absorption"], answer:1, explain:"Excretion is the process by which metabolic waste products and toxic materials are removed from the body."},
+{system:'urinary', q:"How many kidneys does the body normally have, and what is their main function?", options:["One; stores urine","Two; produce urine","Two; produce bile","Four; filter blood cells"], answer:1, explain:"There are 2 kidneys, and they produce urine."},
+{system:'urinary', q:"What is the function of the ureters?", options:["Store urine temporarily","Conduct urine from the kidneys to the bladder","Discharge urine outside the body","Filter blood plasma"], answer:1, explain:"The 2 ureters conduct urine from the kidneys to the urinary bladder."},
+{system:'urinary', q:"Which structure is responsible for temporarily storing urine?", options:["Urethra","Ureter","Urinary bladder","Renal pelvis"], answer:2, explain:"The urinary bladder is where urine is collected and temporarily stored."},
+{system:'urinary', q:"Which structure discharges urine from the bladder to outside the body?", options:["Urethra","Ureter","Glomerulus","Renal cortex"], answer:0, explain:"The urethra is the structure through which urine is discharged from the bladder to outside the body."},
+{system:'urinary', q:"The root 'ren' in medical terminology means:", options:["Bladder","Kidney","Urine","Vein"], answer:1, explain:"The root ren means kidney (as in 'renal')."},
+{system:'urinary', q:"What does the term 'Renal' mean?", options:["Pertaining to the bladder","Pertaining to the kidney","Pertaining to urine","Pertaining to the urethra"], answer:1, explain:"Ren (kidney) + -al (pertaining to) = Renal, referring to the kidney."},
+{system:'urinary', q:"Which combining form means 'kidney', used in the term 'Nephrology'?", options:["Cyst/o","Nephr/o","Urethr/o","Pyel/o"], answer:1, explain:"Nephr/o is the combining form for kidney; nephrology is the study of the kidney and its diseases."},
+{system:'urinary', q:"What does 'Nephrology' mean?", options:["Surgical repair of the kidney","Study of the kidney and its diseases","Inflammation of the kidney","Removal of a kidney stone"], answer:1, explain:"The suffix -logy means study of; nephrology means the study of the kidney and its diseases."},
+{system:'urinary', q:"In the term 'Pyelolithotomy', what does the root 'pyel' mean?", options:["Stone","Renal pelvis","Urine","Bladder"], answer:1, explain:"The root pyel means renal pelvis."},
+{system:'urinary', q:"In 'Pyelolithotomy', what does the root 'lith' mean?", options:["Stone","Water","Pelvis","Vessel"], answer:0, explain:"The root lith means stone."},
+{system:'urinary', q:"What does 'Pyelolithotomy' mean?", options:["X-ray of the kidney pelvis","Incision into the renal pelvis to remove a stone","Inflammation of the renal pelvis","Surgical fixation of the pelvis"], answer:1, explain:"Pyel (pelvis) + lith (stone) + -tomy (incision) = incision into the pelvis of the kidney to remove a stone."},
+{system:'urinary', q:"The suffix '-tomy' means:", options:["Surgical fixation","Incision or cut into","Study of","Process of recording"], answer:1, explain:"The suffix -tomy means incision or cut in."},
+{system:'urinary', q:"The root 'cyst' (as used in urinary terms) means:", options:["Kidney","Urinary bladder","Stone","Ureter"], answer:1, explain:"The root cyst means urinary bladder, as in 'cystitis'."},
+{system:'urinary', q:"What does 'Cystitis' mean?", options:["Inflammation of the urethra","Inflammation of the urinary bladder","Surgical removal of the bladder","Hardening of the bladder wall"], answer:1, explain:"Cyst (bladder) + -itis (inflammation) = inflammation of the urinary bladder."},
+{system:'urinary', q:"The suffix '-itis' means:", options:["Inflammation","Tumor","Enlargement","Hardening"], answer:0, explain:"The suffix -itis means inflammation."},
+{system:'urinary', q:"What does the prefix 'dys-' mean in 'Dysuria'?", options:["Excessive","Without","Difficult or painful","Few or low"], answer:2, explain:"The prefix dys- means difficult or painful."},
+{system:'urinary', q:"What does 'Dysuria' mean?", options:["Excessive urine output","No urine output","Difficulty in passing urine","Blood in the urine"], answer:2, explain:"Dys- (difficult) + ur (urine) + -ia (abnormal condition) = difficulty in passing urine."},
+{system:'urinary', q:"What does the prefix 'poly-' mean?", options:["Few or low","Many or excessive","Without","Difficult"], answer:1, explain:"The prefix poly- means many or excessive."},
+{system:'urinary', q:"What does 'Polyuria' mean?", options:["Excessive amount of urine","Difficulty urinating","Absence of urine","Reduced urine output"], answer:0, explain:"Poly- (excessive) + ur (urine) + -ia (condition) = excessive amount of urine."},
+{system:'urinary', q:"What does the prefix 'olig-' mean in 'Oliguria'?", options:["Many","Few or low","Without","Painful"], answer:1, explain:"The prefix olig- means few or low."},
+{system:'urinary', q:"What does 'Oliguria' mean?", options:["Excessive urine","Few amount of urine","Painful urination","No urine at all"], answer:1, explain:"Olig- (few/low) + ur (urine) + -ia (condition) = few amount of urine."},
+{system:'urinary', q:"What does the prefix 'an-' mean in 'Anuria'?", options:["Without","Excessive","Difficult","Many"], answer:0, explain:"The prefix an- means without."},
+{system:'urinary', q:"What does 'Anuria' mean?", options:["Painful urination","Excessive urination","No urine output","Frequent urination"], answer:2, explain:"An- (without) + ur (urine) + -ia (condition) = no urine output."},
+{system:'urinary', q:"Which suffix, common to dysuria, polyuria, oliguria, and anuria, means 'an abnormal condition'?", options:["-itis","-ia","-osis","-logy"], answer:1, explain:"The suffix -ia means an abnormal condition."},
+{system:'urinary', q:"What does the root 'hydr' mean in 'Hydronephrosis'?", options:["Kidney","Water","Stone","Urine"], answer:1, explain:"The root hydr means water."},
+{system:'urinary', q:"What does 'Hydronephrosis' mean?", options:["Inflammation of the kidney","Excess urine accumulation in the kidney","Surgical removal of the kidney","Hardening of kidney tissue"], answer:1, explain:"Hydr/o (water) + nephr/o (kidney) + -osis (abnormal condition) = excess urine accumulation in the kidney, causing swelling."},
+{system:'urinary', q:"The suffix '-osis' means:", options:["An abnormal condition or disease","Surgical repair","Study of","Instrument for recording"], answer:0, explain:"The suffix -osis means an abnormal condition or disease."},
+{system:'urinary', q:"What does the suffix '-pexy' mean in 'Urethropexy'?", options:["Inflammation","Surgical fixation","Suture","Incision"], answer:1, explain:"The suffix -pexy means surgical fixation."},
+{system:'urinary', q:"What does 'Urethropexy' mean?", options:["Surgical fixation of the urethra","Suture of the urethra","Removal of the urethra","X-ray of the urethra"], answer:0, explain:"Urethr/o (urethra) + -pexy (surgical fixation) = surgical fixation of the urethra."},
+{system:'urinary', q:"What does the suffix '-rrhaphy' mean in 'Urethrorrhaphy'?", options:["Incision","Suture","Surgical fixation","Visual examination"], answer:1, explain:"The suffix -rrhaphy means suture."},
+{system:'urinary', q:"What does 'Urethrorrhaphy' mean?", options:["X-ray examination of the urethra","Suture of the urethra","Inflammation of the urethra","Surgical removal of the urethra"], answer:1, explain:"Urethr/o (urethra) + -rrhaphy (suture) = suture of the urethra."},
+{system:'urinary', q:"What does 'Urography' mean?", options:["Study of the urinary system","Surgical repair of the urinary tract","X-ray examination of the urinary tract","Inflammation of the urinary tract"], answer:2, explain:"Ur/o (urine/urinary tract) + -graphy (process of recording) = X-ray examination of the urinary tract."},
+{system:'urinary', q:"The suffix '-graphy' means:", options:["Process of recording","Instrument for measuring","Study of","Surgical repair"], answer:0, explain:"The suffix -graphy means process of recording."},
+{system:'urinary', q:"What does 'Ureteral' (or 'Ureteric') mean?", options:["Referring to the urethra","Referring to the ureter","Referring to the bladder","Referring to the kidney"], answer:1, explain:"Ureter (root) + -al/-ic (pertaining to) = referring to the ureter."},
+{system:'urinary', q:"What does 'Urology' mean?", options:["Study of the kidney only","Study of the urinary system and its diseases","Surgical repair of urine flow","Inflammation of the urinary tract"], answer:1, explain:"Ur/o (urinary system) + -logy (study of) = the study of the urinary system and its diseases."},
+{system:'urinary', q:"What does the suffix '-stomy' mean in 'Ureterostomy'?", options:["An opening","Incision","Removal","Study"], answer:0, explain:"The suffix -stomy means an opening."},
+{system:'urinary', q:"What does 'Ureterostomy' mean?", options:["Visual examination of the ureter","Surgical operation to make an opening in the ureter to pass urine out","Suture of the ureter","Inflammation of the ureter"], answer:1, explain:"Ureter/o (ureter) + -stomy (opening) = surgical operation to make an opening in the ureter so urine can pass out of the body."},
+{system:'urinary', q:"Which combining form means 'urethra'?", options:["Urethr/o","Ureter/o","Ur/o","Pyel/o"], answer:0, explain:"Urethr/o is the combining form meaning urethra."},
+{system:'urinary', q:"Which combining form means 'glomerulus'?", options:["Glomerul/o","Pyel/o","Cyst/o","Nephr/o"], answer:0, explain:"Glomerul/o is the combining form for glomerulus."},
+{system:'urinary', q:"Which combining form means 'pelvis' (renal pelvis)?", options:["Pyel/o","Urethr/o","Cyst/o","Ren/o"], answer:0, explain:"Pyel/o is the combining form meaning pelvis."},
+{system:'urinary', q:"Which TWO combining forms both mean 'kidney'?", options:["Cyst/o and Ur/o","Nephr/o and Ren/o","Pyel/o and Urethr/o","Ureter/o and Urin/o"], answer:1, explain:"Both nephr/o and ren/o mean kidney."},
+{system:'urinary', q:"Which combining form means 'bladder'?", options:["Cyst/o","Ureter/o","Urethr/o","Glomerul/o"], answer:0, explain:"Cyst/o is the combining form meaning bladder."},
+{system:'urinary', q:"Which TWO combining forms both mean 'urine'?", options:["Ur/o and Urin/o","Nephr/o and Ren/o","Cyst/o and Pyel/o","Ureter/o and Urethr/o"], answer:0, explain:"Both ur/o and urin/o mean urine."},
+
+/* ============ CARDIOVASCULAR SYSTEM ============ */
+{system:'cardio', q:"What is the primary function of the cardiovascular system?", options:["Transporting blood and materials throughout the body","Producing digestive enzymes","Filtering waste from urine","Regulating breathing"], answer:0, explain:"The cardiovascular system is responsible for transporting blood and other materials throughout the entire body."},
+{system:'cardio', q:"What does the combining form 'cardi/o' mean?", options:["Vessel","Heart","Muscle","Valve"], answer:1, explain:"Cardi/o means heart."},
+{system:'cardio', q:"What does the root 'vascul' mean in 'Cardiovascular'?", options:["Heart","Blood vessels","Muscle","Valve"], answer:1, explain:"The root vascul means blood vessels."},
+{system:'cardio', q:"The cardiovascular system is made up of which three main components?", options:["Heart, blood, blood vessels","Heart, lungs, kidneys","Blood, plasma, platelets","Arteries, veins, lymph nodes"], answer:0, explain:"The cardiovascular system is made of three components: Heart, Blood, and Blood Vessels."},
+{system:'cardio', q:"Which blood vessels carry oxygen and nutrients AWAY from the heart to the body's tissues?", options:["Veins","Arteries","Capillaries only","Lymphatics"], answer:1, explain:"Arteries (red) carry oxygen and nutrients away from the heart to the body's tissues."},
+{system:'cardio', q:"Which blood vessels take oxygen-poor blood back to the heart?", options:["Arteries","Veins","Coronary arteries","Aorta"], answer:1, explain:"Veins (blue) take oxygen-poor blood back to the heart."},
+{system:'cardio', q:"In which body cavity is the heart located?", options:["Abdominal cavity","Pelvic cavity","Thoracic cavity","Cranial cavity"], answer:2, explain:"The heart is located in the thoracic cavity."},
+{system:'cardio', q:"What is the protective sac surrounding the heart called?", options:["Myocardium","Pericardium","Endocardium","Peritoneum"], answer:1, explain:"The heart is covered by a protective sac called the pericardium, divided into visceral and parietal layers."},
+{system:'cardio', q:"What structure divides the heart into right and left sides?", options:["Pericardium","Septum","Endocardium","Aorta"], answer:1, explain:"The heart is divided into right and left sides by the septum."},
+{system:'cardio', q:"Which is the OUTERMOST layer of the heart wall?", options:["Endocardium","Myocardium","Epicardium","Pericardium fluid"], answer:2, explain:"Epicardium is the outermost layer of the heart wall."},
+{system:'cardio', q:"Which is the MIDDLE, muscular layer of the heart wall?", options:["Epicardium","Myocardium","Endocardium","Pericardium"], answer:1, explain:"Myocardium is the middle, muscular layer of the heart wall."},
+{system:'cardio', q:"Which is the INNERMOST layer of the heart wall?", options:["Epicardium","Myocardium","Endocardium","Septum"], answer:2, explain:"Endocardium is the inner layer of the heart wall."},
+{system:'cardio', q:"How many chambers does the heart have in total?", options:["Two","Three","Four","Six"], answer:2, explain:"The heart has four chambers: two atria and two ventricles."},
+{system:'cardio', q:"What separates the left and right atria?", options:["Interventricular septum","Interatrial septum","Tricuspid valve","Pericardium"], answer:1, explain:"The left and right atria are separated by the interatrial septum."},
+{system:'cardio', q:"What separates the left and right ventricles?", options:["Interatrial septum","Interventricular septum","Mitral valve","Epicardium"], answer:1, explain:"The left and right ventricles are separated by the interventricular septum."},
+{system:'cardio', q:"Which valve is located between the right atrium and right ventricle?", options:["Mitral valve","Aortic valve","Tricuspid valve","Pulmonary valve"], answer:2, explain:"The tricuspid valve is located between the right atrium and the right ventricle."},
+{system:'cardio', q:"Which valve (also called the mitral valve) is located between the left atrium and left ventricle?", options:["Tricuspid valve","Bicuspid (mitral) valve","Aortic semilunar valve","Pulmonary semilunar valve"], answer:1, explain:"The bicuspid valve, also called the mitral valve, is located between the left atrium and the left ventricle."},
+{system:'cardio', q:"Which semilunar valve is located between the right ventricle and the pulmonary artery?", options:["Aortic semilunar valve","Pulmonary semilunar valve","Tricuspid valve","Mitral valve"], answer:1, explain:"The pulmonary semilunar valve is located between the right ventricle and the pulmonary artery."},
+{system:'cardio', q:"Which semilunar valve is located between the left ventricle and the aorta?", options:["Pulmonary semilunar valve","Tricuspid valve","Aortic semilunar valve","Mitral valve"], answer:2, explain:"The aortic semilunar valve is located between the left ventricle and the aorta."},
+{system:'cardio', q:"Which is the largest artery in the body?", options:["Pulmonary artery","Coronary artery","Aorta","Carotid artery"], answer:2, explain:"The aorta is the largest artery in the body."},
+{system:'cardio', q:"Which vessels are the only deoxygenated arteries in the body?", options:["Coronary arteries","Pulmonary arteries","Aorta branches","Renal arteries"], answer:1, explain:"Pulmonary arteries carry blood to the lungs and are the only deoxygenated arteries."},
+{system:'cardio', q:"Which veins are the largest veins in the body?", options:["Pulmonary veins","Superior and inferior vena cava","Coronary veins","Renal veins"], answer:1, explain:"The superior and inferior vena cava are the largest veins in the body."},
+{system:'cardio', q:"Which vessels are the only oxygenated veins in the body?", options:["Vena cava","Coronary veins","Pulmonary veins","Hepatic veins"], answer:2, explain:"Pulmonary veins carry blood back from the lungs and are the only oxygenated veins."},
+{system:'cardio', q:"Which arteries supply oxygen-rich blood to the heart muscle itself?", options:["Pulmonary arteries","Coronary arteries","Renal arteries","Carotid arteries"], answer:1, explain:"Coronary arteries supply oxygen-rich blood to the heart muscle."},
+{system:'cardio', q:"What does 'Cardiac' mean?", options:["Referring to the heart","Referring to blood vessels","Referring to the lungs","Referring to muscles"], answer:0, explain:"Cardi (heart) + -ac (referring to) = referring to the heart."},
+{system:'cardio', q:"In 'Epicardium', what does the prefix 'epi-' mean?", options:["Within","Upon","Without","Around"], answer:1, explain:"The prefix epi- means upon."},
+{system:'cardio', q:"What does 'Epicardium' mean?", options:["Inner layer of the heart wall","Outer layer of the heart wall","Muscle layer of the heart wall","The heart valve"], answer:1, explain:"Epi- (upon) + card (heart) + -ium (structure/tissue) = the outer layer of the heart wall."},
+{system:'cardio', q:"In 'Endocardium', what does the prefix 'endo-' mean?", options:["Upon","Outside","Within or inside","Across"], answer:2, explain:"The prefix endo- means within or inside."},
+{system:'cardio', q:"What does 'Endocardium' mean?", options:["The inner layer of the heart wall","The outer layer of the heart wall","The muscle layer of the heart wall","The heart's blood supply"], answer:0, explain:"Endo- (within) + card (heart) + -ium (structure/tissue) = the inner layer of the heart wall."},
+{system:'cardio', q:"What does the root 'my/o' mean in 'Myocardium'?", options:["Muscle","Heart","Vessel","Valve"], answer:0, explain:"The root my/o means muscle."},
+{system:'cardio', q:"What does 'Myocardium' mean?", options:["Outer layer of heart wall","Inner layer of heart wall","Muscle layer of the heart wall","Heart valve structure"], answer:2, explain:"My/o (muscle) + card (heart) + -ium (structure) = the muscle layer of the heart wall."},
+{system:'cardio', q:"What does 'Myocardial' mean (as in 'myocardial infarction')?", options:["Referring to the heart valves","Referring to the heart muscle (myocardium)","Referring to blood vessels","Referring to the pericardium"], answer:1, explain:"My/o (muscle) + cardi (heart) + -al (referring to) = referring to the heart muscle."},
+{system:'cardio', q:"What does 'Coronary' mean?", options:["Referring to the arteries supplying blood to the heart muscles","Referring to the heart valves","Referring to the veins of the legs","Referring to the lungs"], answer:0, explain:"Coron (coronary/crown) + -ary (adjective) = referring to the arteries which supply blood to the heart muscles."},
+{system:'cardio', q:"What does 'Arterial' mean?", options:["Referring to veins","Referring to arteries","Referring to capillaries","Referring to the heart valves"], answer:1, explain:"Arteri (artery) + -al (pertaining to) = referring to the arteries."},
+{system:'cardio', q:"What does 'Venous' mean?", options:["Referring to arteries","Referring to veins","Referring to capillaries","Referring to the aorta"], answer:1, explain:"Ven (vein) + -ous (referring to) = referring to the vein."},
+{system:'cardio', q:"What does the suffix '-pathy' mean in 'Cardiopathy'?", options:["Disease","Inflammation","Hardening","Recording"], answer:0, explain:"The suffix -pathy means disease."},
+{system:'cardio', q:"What does 'Cardiopathy' mean?", options:["Any kind of heart disease","Hardening of the heart muscle","Heart valve repair","Heart X-ray"], answer:0, explain:"Cardi/o (heart) + -pathy (disease) = any kind of heart disease."},
+{system:'cardio', q:"What does the suffix '-sclerosis' mean in 'Arteriosclerosis'?", options:["Hardening","Inflammation","Softening","Enlargement"], answer:0, explain:"The suffix -sclerosis means hardening."},
+{system:'cardio', q:"What does 'Arteriosclerosis' mean?", options:["Inflammation of the arteries","Hardening of the arteries","Surgical repair of arteries","Dilation of arteries"], answer:1, explain:"Arteri/o (artery) + -sclerosis (hardening) = hardening of the arteries."},
+{system:'cardio', q:"What does 'Vascular' mean?", options:["Referring to the heart","Referring to blood vessels","Referring to blood cells","Referring to muscle tissue"], answer:1, explain:"Vascul (blood vessels) + -ar (adjective) = referring to blood vessels."},
+{system:'cardio', q:"What does 'Angiography' mean?", options:["Surgical repair of blood vessels","An instrument that records the heartbeat","An X-ray examination of blood vessels after dye injection","Inflammation of blood vessels"], answer:2, explain:"Angi/o (blood vessel) + -graphy (recording) = an X-ray exam of blood vessels after injection with an opaque dye."},
+{system:'cardio', q:"What does the root 'angi' mean?", options:["Blood vessels","Heart","Valve","Muscle"], answer:0, explain:"The root angi means blood vessels."},
+{system:'cardio', q:"What does 'Cardiograph' mean?", options:["The study of the heart","An instrument for recording the heartbeat","Surgical repair of the heart","Inflammation of heart tissue"], answer:1, explain:"Cardi/o (heart) + -graph (instrument for recording) = an instrument for recording the heartbeat."},
+{system:'cardio', q:"What does the suffix '-graph' mean?", options:["Process of recording","Instrument for recording or imaging","Study of","Instrument to measure"], answer:1, explain:"The suffix -graph means an instrument for recording or imaging."},
+{system:'cardio', q:"What does 'Electrocardiograph' mean?", options:["An instrument that measures blood pressure","An instrument for measuring and recording the heart's electrical impulses","A surgical repair tool for valves","An X-ray of blood vessels"], answer:1, explain:"Electr/o (electricity) + cardi/o (heart) + -graph (recording instrument) = instrument for measuring and recording the heart's electrical impulses."},
+{system:'cardio', q:"What does 'Sphygmomanometer' measure?", options:["Heart rate only","Blood pressure in the arteries","Blood oxygen levels","Body temperature"], answer:1, explain:"Sphygm/o (pulse) + man/o (pressure) + -meter (instrument to measure) = an instrument which measures blood pressure in the arteries."},
+{system:'cardio', q:"What does the root 'sphygm' mean?", options:["Pressure","The pulse","Heart","Vessel"], answer:1, explain:"The root sphygm means the pulse."},
+{system:'cardio', q:"What does 'Valvuloplasty' mean?", options:["Inflammation of a valve","Surgical repair of a valve","Removal of a valve","Hardening of a valve"], answer:1, explain:"Valvul/o (valve) + -plasty (surgical repair) = surgical repair of a valve."},
+{system:'cardio', q:"What does the suffix '-plasty' mean?", options:["Surgical repair","Surgical removal","Inflammation","Incision"], answer:0, explain:"The suffix -plasty means surgical repair."},
+{system:'cardio', q:"What does 'Phlebotomist' mean?", options:["A doctor specializing in heart valves","A person who draws blood samples from patients","A technician who reads ECGs","A surgeon who repairs arteries"], answer:1, explain:"Phleb/o (vein) + -tom (cut/incision) + -ist (specialist) = a person who draws blood samples from patients."},
+{system:'cardio', q:"What does the root 'phleb' mean?", options:["Vein","Artery","Valve","Heart"], answer:0, explain:"The root phleb means vein."},
+{system:'cardio', q:"Which combining form means 'aorta'?", options:["Aort/o","Arteri/o","Cardi/o","Angi/o"], answer:0, explain:"Aort/o is the combining form meaning aorta."},
+{system:'cardio', q:"Which combining form means 'ventricle'?", options:["Ventricul/o","Valvul/o","Varic/o","Ven/o"], answer:0, explain:"Ventricul/o is the combining form meaning ventricle."},
+{system:'cardio', q:"Which TWO combining forms both mean 'blood'?", options:["Hem/o and Hemat/o","Angi/o and Aort/o","Cardi/o and My/o","Ven/o and Varic/o"], answer:0, explain:"Both hem/o and hemat/o mean blood."},
+{system:'cardio', q:"Which TWO combining forms both mean 'valve'?", options:["Valv/o and Valvul/o","Varic/o and Ven/o","Angi/o and Arteri/o","Cardi/o and Ventricul/o"], answer:0, explain:"Both valv/o and valvul/o mean valve."},
+{system:'cardio', q:"Which combining form means 'vessel' (as in varicose veins)?", options:["Varic/o","Cardi/o","My/o","Aort/o"], answer:0, explain:"Varic/o is a combining form meaning vessel."},
+
+/* ============ DIGESTIVE SYSTEM ============ */
+{system:'digestive', q:"The digestive system is divided into which two main parts?", options:["Digestive tract and accessory organs","Upper tract and lower tract only","Mouth and stomach only","Oral cavity and anal canal"], answer:0, explain:"The digestive system is divided into the Digestive Tract and the Accessory Organs."},
+{system:'digestive', q:"Which of the following is part of the digestive TRACT (not an accessory organ)?", options:["Liver","Pancreas","Stomach","Gall bladder"], answer:2, explain:"The digestive tract consists of mouth, pharynx, esophagus, stomach, small intestine, and large intestine."},
+{system:'digestive', q:"Which of these is an ACCESSORY organ of the digestive system?", options:["Esophagus","Stomach","Liver","Small intestine"], answer:2, explain:"Accessory organs include salivary glands, liver, gall bladder, and pancreas — they release substances into the digestive tract through ducts."},
+{system:'digestive', q:"What does 'Oral' mean?", options:["Referring to the mouth","Referring to the tongue","Referring to the throat","Referring to the stomach"], answer:0, explain:"Or (mouth) + -al (pertaining to) = referring to the mouth."},
+{system:'digestive', q:"What does 'Stomatitis' mean?", options:["Inflammation of the stomach","Inflammation of the mouth","Surgical removal of the tongue","Difficulty swallowing"], answer:1, explain:"Stomat (mouth) + -itis (inflammation) = inflammation of the mouth."},
+{system:'digestive', q:"Which roots both mean 'tongue'?", options:["Lingu and Gloss","Stomat and Or","Pharyng and Esophag","Gastr and Enter"], answer:0, explain:"Both lingu and gloss mean tongue, as in 'lingual' and 'glossitis'."},
+{system:'digestive', q:"What does 'Lingual' mean?", options:["Referring to the mouth","Referring to the tongue","Referring to the throat","Referring to the gums"], answer:1, explain:"Lingu (tongue) + -al (pertaining to) = referring to the tongue."},
+{system:'digestive', q:"What does 'Glossitis' mean?", options:["Inflammation of the tongue","Inflammation of the gums","Surgical removal of the tongue","Difficulty speaking"], answer:0, explain:"Gloss (tongue) + -itis (inflammation) = inflammation of the tongue."},
+{system:'digestive', q:"What is the pharynx?", options:["The first part of the small intestine","A muscular passage leading from the back of the mouth to the esophagus","The lower part of the stomach","The outer layer of the liver"], answer:1, explain:"The pharynx is a muscular passage leading from the back of the mouth to the esophagus."},
+{system:'digestive', q:"What does 'Pharyngeal' mean?", options:["Referring to the pharynx","Referring to the esophagus","Referring to the stomach","Referring to the tongue"], answer:0, explain:"Pharyng (pharynx) + -eal (pertaining to) = referring to the pharynx."},
+{system:'digestive', q:"What is the function of the esophagus?", options:["It produces bile","It connects the pharynx and the stomach","It absorbs nutrients","It stores urine"], answer:1, explain:"The esophagus is a muscular tube that connects the pharynx and the stomach."},
+{system:'digestive', q:"What does 'Esophageal' mean (as in 'esophageal varices')?", options:["Pertaining to the esophagus","Pertaining to the pharynx","Pertaining to the stomach","Pertaining to the liver"], answer:0, explain:"Esophag (esophagus) + -eal (pertaining to) = pertaining to the esophagus."},
+{system:'digestive', q:"What does 'Gastroscopy' mean?", options:["Surgical removal of the stomach","Inflammation of the stomach","Visual examination of the stomach","Enlargement of the stomach"], answer:2, explain:"Gastr/o (stomach) + -scopy (visual examination) = process of visual examination of the stomach."},
+{system:'digestive', q:"The suffix '-scopy' means:", options:["Process of visual examination","Surgical removal","Process of recording","Inflammation"], answer:0, explain:"The suffix -scopy means process of visual examination."},
+{system:'digestive', q:"What does the root 'enter' mean in 'Gastroenteritis'?", options:["Stomach","Small intestine","Large intestine","Pancreas"], answer:1, explain:"The root enter means small intestine."},
+{system:'digestive', q:"What does 'Gastroenteritis' mean?", options:["Inflammation of the stomach and small intestine","Inflammation of the stomach only","Surgical removal of the intestine","Visual exam of the stomach and intestine"], answer:0, explain:"Gastr/o (stomach) + enter (small intestine) + -itis (inflammation) = inflammation of the stomach and small intestine."},
+{system:'digestive', q:"Which is the FIRST part of the small intestine?", options:["Jejunum","Ileum","Duodenum","Cecum"], answer:2, explain:"The duodenum is the first part of the small intestine."},
+{system:'digestive', q:"Which is the SECOND part of the small intestine?", options:["Duodenum","Jejunum","Ileum","Colon"], answer:1, explain:"The jejunum is the second part of the small intestine."},
+{system:'digestive', q:"Which is the THIRD part of the small intestine?", options:["Duodenum","Jejunum","Ileum","Rectum"], answer:2, explain:"The ileum is the third part of the small intestine."},
+{system:'digestive', q:"What does 'Ileectomy' mean?", options:["Inflammation of the ileum","Surgical removal of all or part of the ileum","Visual examination of the ileum","Suture of the ileum"], answer:1, explain:"Ile (ileum) + -ectomy (surgical removal) = surgical removal of all or part of the ileum."},
+{system:'digestive', q:"The suffix '-ectomy' means:", options:["Surgical removal","Inflammation","Enlargement","Hardening"], answer:0, explain:"The suffix -ectomy means surgical removal."},
+{system:'digestive', q:"What does 'Hepatic' mean?", options:["Referring to the liver","Referring to the spleen","Referring to the pancreas","Referring to the gall bladder"], answer:0, explain:"Hepat (liver) + -ic (adjective) = referring to the liver."},
+{system:'digestive', q:"The root 'hepat' means:", options:["Liver","Spleen","Pancreas","Stomach"], answer:0, explain:"The root hepat means liver."},
+{system:'digestive', q:"What does the suffix '-megaly' mean in 'Hepatosplenomegaly'?", options:["Inflammation","Enlargement","Hardening","Removal"], answer:1, explain:"The suffix -megaly means enlargement."},
+{system:'digestive', q:"What does 'Hepatosplenomegaly' mean?", options:["Enlargement of the liver and spleen","Inflammation of the liver and spleen","Removal of the liver and spleen","Hardening of the liver and spleen"], answer:0, explain:"Hepat/o (liver) + splen/o (spleen) + -megaly (enlargement) = enlargement of the liver and spleen."},
+{system:'digestive', q:"What does 'Cholecystectomy' mean?", options:["Inflammation of the gall bladder","Surgical removal of the gall bladder","Visual exam of the gall bladder","X-ray of the gall bladder"], answer:1, explain:"Cholecyst (gall bladder) + -ectomy (surgical removal) = surgical removal of the gall bladder."},
+{system:'digestive', q:"The root 'cholecyst' means:", options:["Gall bladder","Liver","Pancreas","Bile duct"], answer:0, explain:"The root cholecyst means gall bladder."},
+{system:'digestive', q:"What does 'Pancreatitis' mean?", options:["Surgical removal of the pancreas","Inflammation of the pancreas","Enlargement of the pancreas","Hardening of the pancreas"], answer:1, explain:"Pancreat (pancreas) + -itis (inflammation) = inflammation of the pancreas."},
+{system:'digestive', q:"What does 'Anal' mean?", options:["Referring to the rectum","Referring to the anus","Referring to the colon","Referring to the duodenum"], answer:1, explain:"An (anus) + -al (pertaining to) = referring to the anus."},
+{system:'digestive', q:"What does 'Colorectal' mean?", options:["Referring to the colon and rectum","Referring to the stomach and intestine","Referring to the liver and pancreas","Referring to the mouth and pharynx"], answer:0, explain:"Col/o (colon) + rect (rectum) + -al (pertaining to) = referring to the colon and rectum."},
+{system:'digestive', q:"What does 'Colonoscopy' mean?", options:["Surgical removal of the colon","Visual examination of the colon","Inflammation of the colon","Suture of the colon"], answer:1, explain:"Colon/o (colon) + -scopy (visual examination) = process of visual examination of the colon."},
+{system:'digestive', q:"The root 'proct' means:", options:["Anus and rectum","Colon only","Small intestine","Stomach"], answer:0, explain:"The root proct means anus and rectum."},
+{system:'digestive', q:"What does 'Proctitis' mean?", options:["Surgical removal of the rectum","Inflammation of the anus and rectum","Visual exam of the rectum","Enlargement of the rectum"], answer:1, explain:"Proct (anus/rectum) + -itis (inflammation) = inflammation of the anus and rectum."},
+{system:'digestive', q:"What does 'Proctologist' mean?", options:["A doctor who specializes in liver diseases","A doctor who specializes in diseases of the rectum and anus","A doctor who performs gastroscopies only","A nurse who draws blood"], answer:1, explain:"Proct/o (anus/rectum) + -logist (specialist) = a doctor who specializes in treating diseases of the rectum and anus."},
+{system:'digestive', q:"What does the prefix 'dys-' combined with the root 'phag' (eating) mean in 'Dysphagia'?", options:["Excessive eating","Difficulty in swallowing","Inflammation of the esophagus","No appetite"], answer:1, explain:"Dys- (difficult) + phag (eating) + -ia (condition) = difficulty in swallowing."},
+{system:'digestive', q:"The root 'phag' means:", options:["Eating or ingestion","Swallowing organ","Stomach lining","Digestive enzyme"], answer:0, explain:"The root phag means eating or ingestion."},
+{system:'digestive', q:"What does the abbreviation 'GERD' stand for?", options:["General Esophageal Reflux Disorder","Gastroesophageal Reflux Disease","Gastric Enzyme Release Disorder","Gastrointestinal Recovery Disease"], answer:1, explain:"GERD stands for Gastroesophageal Reflux Disease."},
+{system:'digestive', q:"What does the abbreviation 'GI' stand for?", options:["Gastrointestinal","Glandular Inflammation","General Intestine","Gastric Incision"], answer:0, explain:"GI stands for Gastrointestinal."},
+{system:'digestive', q:"What does the abbreviation 'IBD' stand for?", options:["Intestinal Bleeding Disorder","Inflammatory Bowel Disease","Internal Bile Duct","Ileum Blockage Disease"], answer:1, explain:"IBD stands for Inflammatory Bowel Disease."},
+{system:'digestive', q:"What does the abbreviation 'IBS' stand for?", options:["Irritable Bowel Syndrome","Intestinal Blood Sample","Inflamed Bile Sac","Internal Bowel Scope"], answer:0, explain:"IBS stands for Irritable Bowel Syndrome."},
+{system:'digestive', q:"What does the abbreviation 'LFTs' stand for?", options:["Lower Function Tracts","Liver Function Tests","Large Fecal Transit","Lipid Filtration Test"], answer:1, explain:"LFTs stands for Liver Function Tests."},
+{system:'digestive', q:"What does the abbreviation 'GB' stand for?", options:["Gastric Bypass","Gallbladder","Glucose Balance","Gastrointestinal Biopsy"], answer:1, explain:"GB stands for Gallbladder."},
+];
+
+/* ===================== APP LOGIC ===================== */
+let currentFilter = 'all';
+let activeQuestions = [];
+let userAnswers = {}; // index -> selected option index
+let answered = {};    // index -> bool
+
+const filterBar = document.getElementById('filterBar');
+const quizArea = document.getElementById('quizArea');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const scoreText = document.getElementById('scoreText');
+const resultsArea = document.getElementById('resultsArea');
+const footerBar = document.getElementById('footerBar');
+
+const FILTERS = [
+  {key:'all', label:'All Systems (Mixed)'},
+  {key:'urinary', label:'Urinary System'},
+  {key:'cardio', label:'Cardiovascular System'},
+  {key:'digestive', label:'Digestive System'},
+];
+
+function tagLabel(sys){
+  return sys === 'urinary' ? 'Urinary' : sys === 'cardio' ? 'Cardiovascular' : 'Digestive';
+}
+
+function buildFilterBar(){
+  filterBar.innerHTML = '';
+  FILTERS.forEach(f=>{
+    const b = document.createElement('button');
+    b.className = 'filterBtn' + (f.key===currentFilter ? ' active' : '');
+    b.textContent = f.label;
+    b.onclick = ()=>{ currentFilter = f.key; startQuiz(); };
+    filterBar.appendChild(b);
+  });
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuiz(){
+  buildFilterBar();
+  resultsArea.classList.add('hidden');
+  quizArea.classList.remove('hidden');
+  footerBar.style.display = 'flex';
+
+  let pool = currentFilter === 'all' ? QUESTIONS : QUESTIONS.filter(q=>q.system===currentFilter);
+  activeQuestions = shuffle(pool);
+  userAnswers = {};
+  answered = {};
+  renderQuiz();
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderQuiz(){
+  quizArea.innerHTML = '';
+  activeQuestions.forEach((q, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-'+idx;
+
+    const head = document.createElement('div');
+    head.className = 'qHead';
+    const num = document.createElement('div');
+    num.className = 'qNum';
+    num.textContent = 'QUESTION ' + (idx+1) + ' OF ' + activeQuestions.length;
+    const tag = document.createElement('div');
+    tag.className = 'tag ' + q.system;
+    tag.textContent = tagLabel(q.system);
+    head.appendChild(num);
+    head.appendChild(tag);
+
+    const qText = document.createElement('div');
+    qText.className = 'qText';
+    qText.textContent = q.q;
+
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'options';
+
+    q.options.forEach((optText, oi)=>{
+      const opt = document.createElement('div');
+      opt.className = 'opt';
+      opt.innerHTML = `<span class="letter">${String.fromCharCode(65+oi)}</span><span>${optText}</span>`;
+      opt.onclick = ()=> selectOption(idx, oi);
+      optsWrap.appendChild(opt);
+    });
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    explain.id = 'explain-'+idx;
+    explain.innerHTML = `<b>Explanation:</b> ${q.explain}`;
+
+    card.appendChild(head);
+    card.appendChild(qText);
+    card.appendChild(optsWrap);
+    card.appendChild(explain);
+    quizArea.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, optIdx){
+  if(answered[qIdx]) return;
+  answered[qIdx] = true;
+  userAnswers[qIdx] = optIdx;
+
+  const card = document.getElementById('card-'+qIdx);
+  const opts = card.querySelectorAll('.opt');
+  const correctIdx = activeQuestions[qIdx].answer;
+
+  opts.forEach((opt, oi)=>{
+    opt.classList.add('disabled');
+    if(oi === correctIdx) opt.classList.add('correct');
+    else if(oi === optIdx) opt.classList.add('incorrect');
+  });
+
+  document.getElementById('explain-'+qIdx).classList.add('show');
+  updateProgress();
+}
+
+function updateProgress(){
+  const answeredCount = Object.keys(answered).length;
+  const total = activeQuestions.length;
+  const correctCount = Object.keys(answered).filter(i=> userAnswers[i] === activeQuestions[i].answer).length;
+  progressText.textContent = `Question ${answeredCount} / ${total}`;
+  scoreText.textContent = `Score: ${correctCount} / ${answeredCount}`;
+  progressBar.style.width = total ? (answeredCount/total*100)+'%' : '0%';
+}
+
+function showResults(){
+  const total = activeQuestions.length;
+  const answeredCount = Object.keys(answered).length;
+  const correctCount = Object.keys(answered).filter(i=> userAnswers[i] === activeQuestions[i].answer).length;
+  const unanswered = total - answeredCount;
+  const pct = total ? Math.round((correctCount/total)*100) : 0;
+
+  document.getElementById('finalScore').textContent = pct + '%';
+  document.getElementById('finalText').textContent =
+    `You answered ${correctCount} of ${total} questions correctly.` +
+    (unanswered>0 ? ` (${unanswered} left unanswered)` : '');
+
+  document.getElementById('breakdown').innerHTML = `
+    <div class="item"><div class="n" style="color:var(--good)">${correctCount}</div><div class="l">Correct</div></div>
+    <div class="item"><div class="n" style="color:var(--bad)">${answeredCount-correctCount}</div><div class="l">Incorrect</div></div>
+    <div class="item"><div class="n" style="color:var(--muted)">${unanswered}</div><div class="l">Skipped</div></div>
+  `;
+
+  quizArea.classList.add('hidden');
+  footerBar.style.display = 'none';
+  resultsArea.classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('checkAllBtn').onclick = showResults;
+document.getElementById('restartBtn').onclick = startQuiz;
+document.getElementById('restartBtn2').onclick = startQuiz;
+document.getElementById('reviewBtn').onclick = ()=>{
+  resultsArea.classList.add('hidden');
+  quizArea.classList.remove('hidden');
+  footerBar.style.display='flex';
+  window.scrollTo({top:0, behavior:'smooth'});
+};
+
+startQuiz();
+</script>
+</body>
+</html>
